@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAGEC - Plateforme QHSE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0ea5e9 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-card {
+            transition: all 0.3s ease;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .chart-container {
+            height: 300px;
+        }
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: none;
+            }
+            .mobile-menu.active {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header (identique à précédemment) -->
+    <header class="gradient-bg text-white shadow-lg">
+        <!-- ... (même code que précédemment) ... -->
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Section de gestion des incidents -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Gestion des incidents</h2>
+                <button id="add-incident-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-plus mr-2"></i> Ajouter un incident
+                </button>
+            </div>
+
+            <!-- Formulaire d'ajout (caché par défaut) -->
+            <div id="incident-form" class="bg-white rounded-xl shadow-md p-6 mb-6 hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Nouvel incident</h3>
+                <form id="incident-data-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Date</label>
+                            <input type="date" id="incident-date" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Type d'incident</label>
+                            <select id="incident-type" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Sélectionnez...</option>
+                                <option value="Accident du travail">Accident du travail</option>
+                                <option value="Presque accident">Presque accident</option>
+                                <option value="Non-conformité">Non-conformité</option>
+                                <option value="Défaut d'équipement">Défaut d'équipement</option>
+                                <option value="Risque environnemental">Risque environnemental</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Localisation</label>
+                            <input type="text" id="incident-location" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Gravité</label>
+                            <select id="incident-severity" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Sélectionnez...</option>
+                                <option value="Mineur">Mineur</option>
+                                <option value="Modéré">Modéré</option>
+                                <option value="Grave">Grave</option>
+                                <option value="Critique">Critique</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 mb-2">Description</label>
+                            <textarea id="incident-description" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 mb-2">Actions correctives</label>
+                            <textarea id="incident-actions" rows="2" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-4">
+                        <button type="button" id="cancel-incident" class="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50">Annuler</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Liste des incidents -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Localisation</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gravité</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidents-list" class="bg-white divide-y divide-gray-200">
+                            <!-- Les incidents seront ajoutés ici dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ... Autres sections du dashboard ... -->
+    </main>
+
+    <script>
+        // Base de données simulée pour les incidents
+        class IncidentDB {
+            constructor() {
+                this.incidents = JSON.parse(localStorage.getItem('qhse-incidents')) || [];
+                this.nextId = this.incidents.length > 0 ? Math.max(...this.incidents.map(i => i.id)) + 1 : 1;
+            }
+
+            getAllIncidents() {
+                return this.incidents;
+            }
+
+            addIncident(incident) {
+                incident.id = this.nextId++;
+                this.incidents.push(incident);
+                this.saveToLocalStorage();
+                return incident;
+            }
+
+            deleteIncident(id) {
+                this.incidents = this.incidents.filter(incident => incident.id !== id);
+                this.saveToLocalStorage();
+            }
+
+            saveToLocalStorage() {
+                localStorage.setItem('qhse-incidents', JSON.stringify(this.incidents));
+            }
+        }
+
+        // Initialisation de la base de données
+        const incidentDB = new IncidentDB();
+
+        // Gestion de l'interface
+        document.addEventListener('DOMContentLoaded', function() {
+            // Références aux éléments du DOM
+            const addIncidentBtn = document.getElementById('add-incident-btn');
+            const incidentForm = document.getElementById('incident-form');
+            const cancelIncident = document.getElementById('cancel-incident');
+            const incidentDataForm = document.getElementById('incident-data-form');
+            const incidentsList = document.getElementById('incidents-list');
+
+            // Afficher/masquer le formulaire
+            addIncidentBtn.addEventListener('click', () => {
+                incidentForm.classList.remove('hidden');
+            });
+
+            cancelIncident.addEventListener('click', () => {
+                incidentForm.classList.add('hidden');
+                incidentDataForm.reset();
+            });
+
+            // Soumission du formulaire
+            incidentDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Récupération des données du formulaire
+                const incident = {
+                    date: document.getElementById('incident-date').value,
+                    type: document.getElementById('incident-type').value,
+                    location: document.getElementById('incident-location').value,
+                    severity: document.getElementById('incident-severity').value,
+                    description: document.getElementById('incident-description').value,
+                    actions: document.getElementById('incident-actions').value,
+                    status: 'Nouveau'
+                };
+
+                // Ajout à la base de données
+                incidentDB.addIncident(incident);
+                
+                // Réinitialisation du formulaire
+                this.reset();
+                incidentForm.classList.add('hidden');
+                
+                // Mise à jour de l'affichage
+                displayIncidents();
+            });
+
+            // Affichage des incidents
+            function displayIncidents() {
+                const incidents = incidentDB.getAllIncidents();
+                
+                if (incidents.length === 0) {
+                    incidentsList.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 text-center text-gray-500">Aucun incident enregistré</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                incidentsList.innerHTML = incidents.map(incident => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">${formatDate(incident.date)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${incident.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${incident.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                ${getSeverityClass(incident.severity)}">
+                                ${incident.severity}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 mr-3 view-incident" data-id="${incident.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900 delete-incident" data-id="${incident.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Ajout des écouteurs pour les boutons
+                document.querySelectorAll('.delete-incident').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        if (confirm('Voulez-vous vraiment supprimer cet incident ?')) {
+                            incidentDB.deleteIncident(id);
+                            displayIncidents();
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.view-incident').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        viewIncidentDetails(id);
+                    });
+                });
+            }
+            
+            // Fonction pour afficher les détails d'un incident
+            function viewIncidentDetails(id) {
+                const incident = incidentDB.getAllIncidents().find(i => i.id === id);
+                if (!incident) return;
+                
+                alert(`Détails de l'incident:
+Date: ${formatDate(incident.date)}
+Type: ${incident.type}
+Localisation: ${incident.location}
+Gravité: ${incident.severity}
+Description: ${incident.description}
+Actions correctives: ${incident.actions || 'Aucune'}`);
+            }
+            
+            // Fonction utilitaire pour formater la date
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'short', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('fr-FR', options);
+            }
+            
+            // Fonction utilitaire pour les classes de gravité
+            function getSeverityClass(severity) {
+                switch(severity) {
+                    case 'Mineur': return 'bg-green-100 text-green-800';
+                    case 'Modéré': return 'bg-yellow-100 text-yellow-800';
+                    case 'Grave': return 'bg-orange-100 text-orange-800';
+                    case 'Critique': return 'bg-red-100 text-red-800';
+                    default: return 'bg-gray-100 text-gray-800';
+                }
+            }
+            
+            // Afficher les incidents au chargement
+            displayIncidents();
+        });
+    </script>
+</body>
+</html>
